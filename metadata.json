@@ -1,0 +1,6 @@
+{
+  "name": "Minimalist Shop Admin",
+  "description": "Vietnamese multi-shop management web app with onboarding flash screen, shop basic info configuration, Google & Apple account sign-up, shop-attributed product inventory management, real-time statistics by shop, and Firebase Firestore cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

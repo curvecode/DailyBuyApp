@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A product item managed by a shop",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique product ID" },
+        "name": { "type": "string", "description": "Product title" },
+        "price": { "type": "number", "description": "Price of product" },
+        "soldCount": { "type": "number", "description": "Total units sold" },
+        "revenue": { "type": "number", "description": "Total revenue generated" },
+        "growth": { "type": "number", "description": "Growth percentage" },
+        "image": { "type": "string", "description": "Image URL" },
+        "category": { "type": "string", "description": "Product category" },
+        "stock": { "type": "number", "description": "Current stock level" },
+        "shopId": { "type": "string", "description": "ID of the shop owning this product" },
+        "shopName": { "type": "string", "description": "Name of the shop owning this product" },
+        "sku": { "type": "string", "description": "Stock Keeping Unit code" },
+        "createdAt": { "type": "number", "description": "Timestamp created" },
+        "updatedAt": { "type": "number", "description": "Timestamp updated" }
+      },
+      "required": ["id", "name", "price", "stock", "shopId"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "A shop entity representing a merchant workspace",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique shop ID" },
+        "name": { "type": "string", "description": "Shop name" },
+        "ownerId": { "type": "string", "description": "User ID of shop owner" },
+        "ownerEmail": { "type": "string", "description": "Email of shop owner" },
+        "memberUids": { "type": "array", "description": "List of user UIDs belonging to this shop" },
+        "phone": { "type": "string", "description": "Shop hotline / phone" },
+        "currency": { "type": "string", "description": "VND or USD" },
+        "category": { "type": "string", "description": "Industry category" },
+        "address": { "type": "string", "description": "Shop address" },
+        "note": { "type": "string", "description": "Thank you note" },
+        "createdAt": { "type": "number", "description": "Timestamp created" },
+        "updatedAt": { "type": "number", "description": "Timestamp updated" }
+      },
+      "required": ["id", "name", "ownerId"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Application user account profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "description": "User email address" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "photoURL": { "type": "string", "description": "User avatar URL" },
+        "provider": { "type": "string", "description": "Google, Apple, or Password" },
+        "shopId": { "type": "string", "description": "Associated shop ID" },
+        "role": { "type": "string", "description": "User role: owner, manager, staff" },
+        "createdAt": { "type": "number", "description": "Timestamp created" },
+        "updatedAt": { "type": "number", "description": "Timestamp updated" }
+      },
+      "required": ["uid", "email", "shopId", "role"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "An e-commerce customer transaction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique order ID" },
+        "customerName": { "type": "string", "description": "Customer name" },
+        "phone": { "type": "string", "description": "Customer phone" },
+        "items": { "type": "array", "description": "List of items in order" },
+        "totalAmount": { "type": "number", "description": "Total order amount" },
+        "status": { "type": "string", "description": "Order status" },
+        "step": { "type": "number", "description": "Order workflow step" },
+        "shopId": { "type": "string", "description": "Associated shop ID" },
+        "shopName": { "type": "string", "description": "Associated shop name" },
+        "createdAt": { "type": "number", "description": "Timestamp created" },
+        "updatedAt": { "type": "number", "description": "Timestamp updated" }
+      },
+      "required": ["id", "customerName", "items", "totalAmount", "status"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Products catalog partitioned with shopId and shopName attributes"
+    },
+    "/shops/{shopId}": {
+      "schema": "Shop",
+      "description": "Shops metadata and settings"
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles linked to their shops"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Orders created by shop operators"
+    }
+  }
+}
