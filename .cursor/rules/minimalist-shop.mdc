@@ -1,0 +1,17 @@
+---
+description: Kiến trúc và quy tắc phát triển Minimalist Shop Admin cho Cursor AI
+globs: ["**/*.ts", "**/*.html", "**/*.css"]
+alwaysApply: true
+---
+
+# Cursor AI Rules - Minimalist Shop Admin
+
+## 1. Single Source of Truth
+Đọc tài liệu kiến trúc toàn diện và sơ đồ Mermaid tại:
+👉 `ARCHITECTURE.md`
+
+## 2. Core Guidelines
+- **Zero-Flash Auth Guard**: Sử dụng `setupPageWithAuth(...)` từ `/src/js/layout.ts` cho toàn bộ các trang. Không tự ý viết auth listener riêng lẻ. Bottom nav khi chưa đăng nhập chỉ làm mờ (`opacity-30`, `pointer-events-none`), không hiển thị icon khóa.
+- **Shop Scoping**: Dữ liệu `products` và `orders` luôn phải gắn `shopId`. Mọi query/filter phải theo `ctx.shopId`.
+- **Minimalist Design**: Dùng Tailwind CSS v4, nền sáng trung tính (`bg-neutral-50`), thẻ trắng viền tinh tế (`border-black/5 rounded-3xl`), ngôn ngữ 100% tiếng Việt chuẩn.
+- **Validation**: Sau khi sửa code, luôn chạy `npm run lint` và `npm run build` để đảm bảo không lỗi kiểu hoặc lỗi đóng gói.
