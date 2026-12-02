@@ -3,8 +3,31 @@ import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
 import { defineConfig } from 'vite';
 
+function resolveBasePath(): string {
+  if (process.env.VITE_BASE_PATH) {
+    const custom = process.env.VITE_BASE_PATH.trim();
+    const withLeading = custom.startsWith('/') ? custom : `/${custom}`;
+    return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+  }
+
+  if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_REPOSITORY) {
+    const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
+    if (repo && owner && repo.toLowerCase() === `${owner.toLowerCase()}.github.io`) {
+      return '/';
+    }
+    if (repo) {
+      return `/${repo}/`;
+    }
+  }
+
+  return '/';
+}
+
 export default defineConfig(() => {
+  const base = resolveBasePath();
+
   return {
+    base,
     plugins: [
       tailwindcss(),
       VitePWA({
@@ -16,6 +39,8 @@ export default defineConfig(() => {
           theme_color: '#000000',
           background_color: '#f9f9f9',
           display: 'standalone',
+          start_url: base,
+          scope: base,
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg}']

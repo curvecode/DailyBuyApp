@@ -4,6 +4,13 @@ import { checkAndShowSplashScreen, openSplashScreen } from './splash';
 
 export { openSplashScreen };
 
+export function appUrl(path: string): string {
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  const cleanPath = path.replace(/^\/+/, '');
+  return `${normalizedBase}${cleanPath}`;
+}
+
 export function setupLayout(activeTab: 'create-order' | 'orders' | 'stats' | 'inventory' | 'settings', pageTitle: string) {
   // Check and display flash screen if no logged user
   checkAndShowSplashScreen();
@@ -14,7 +21,7 @@ export function setupLayout(activeTab: 'create-order' | 'orders' | 'stats' | 'in
     headerContainer.innerHTML = `
       <header class="fixed top-0 left-0 right-0 h-16 glass-header border-b border-black/5 z-40 px-6 max-w-xl mx-auto flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <a href="/index.html" class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-black text-sm shadow-xs hover:opacity-90 transition-opacity">
+          <a href="${appUrl('index.html')}" class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-black text-sm shadow-xs hover:opacity-90 transition-opacity">
             M
           </a>
           <div>
@@ -113,11 +120,11 @@ export function renderBottomNav(activeTab: 'create-order' | 'orders' | 'stats' |
   const isLoggedIn = authService.isLoggedIn;
 
   const tabs = [
-    { id: 'create-order', href: '/index.html', icon: 'post_add', label: 'Tạo đơn' },
-    { id: 'orders', href: '/orders.html', icon: 'receipt_long', label: 'Đơn hàng' },
-    { id: 'stats', href: '/stats.html', icon: 'insights', label: 'Thống kê' },
-    { id: 'inventory', href: '/inventory.html', icon: 'inventory_2', label: 'Kho' },
-    { id: 'settings', href: '/settings.html', icon: 'settings', label: 'Cài đặt' },
+    { id: 'create-order', href: appUrl('index.html'), icon: 'post_add', label: 'Tạo đơn' },
+    { id: 'orders', href: appUrl('orders.html'), icon: 'receipt_long', label: 'Đơn hàng' },
+    { id: 'stats', href: appUrl('stats.html'), icon: 'insights', label: 'Thống kê' },
+    { id: 'inventory', href: appUrl('inventory.html'), icon: 'inventory_2', label: 'Kho' },
+    { id: 'settings', href: appUrl('settings.html'), icon: 'settings', label: 'Cài đặt' },
   ];
 
   if (!isLoggedIn) {
@@ -251,7 +258,7 @@ function renderHeaderUserSnippet(): string {
     const photoURL = profile?.photoURL || authService.currentUser?.photoURL || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDzQFI4tFa79PfOo7_xXxbsOC7g1GLXLDsLDFunN9vsVUuftwlTA1sCGafmClNCoW9J4hawNG2zcm6-_PcxNRuBApjrdshM8WIxpwXH7yNQEEh1gCL-CsnW-vsA6A700UB8aT5zGOAwLmMx3qHhM203ZOhp3iHQH2X45mfN96NhF3oWxlITeSn8Y-ReQ6qfxFnuw0ecLjCNURb4XwbWwxx4l5NK_Mwa6agzQXNnUC-41gHJWX9d3oZ_GvR9bJmBHC3AS6giQcAxw5g';
     const isApple = profile?.provider?.includes('apple');
     return `
-      <a href="/settings.html" class="flex items-center gap-1.5 p-1 pr-2 bg-black/5 hover:bg-black/10 rounded-full transition-colors cursor-pointer group" title="${displayName} (${email})">
+      <a href="${appUrl('settings.html')}" class="flex items-center gap-1.5 p-1 pr-2 bg-black/5 hover:bg-black/10 rounded-full transition-colors cursor-pointer group" title="${displayName} (${email})">
         <div class="relative w-7 h-7 rounded-full overflow-hidden bg-white border border-black/10">
           <img src="${photoURL}" class="w-full h-full object-cover" alt="${displayName}" />
         </div>

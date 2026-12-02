@@ -30,3 +30,6 @@ Chỉ dẫn tự động dành cho mô hình Gemini khi làm việc trên dự �
 
 5. **Đồng Bộ Tài Liệu Định Kỳ (Documentation Sync)**:
    - Khi có bất kỳ thay đổi nào liên quan đến chức năng, luồng màn hình hoặc kiến trúc hệ thống, bắt buộc phải cập nhật ngay vào `ARCHITECTURE.md` và đồng bộ tới các file tài liệu AI (`AGENTS.md`, `GEMINI.md`, `.claude/CLAUDE.md`, `.cursor/rules/minimalist-shop.mdc`, `.github/copilot-instructions.md`).
+
+6. **Tương Thích GitHub Pages (`appUrl`)**:
+   - Mọi liên kết chuyển trang nội bộ phải dùng `appUrl(...)` từ `/src/js/layout.ts` (dựa trên `import.meta.env.BASE_URL`) để tương thích cả root `/` và subpath `/<repo-name>/` khi deploy qua `.github/workflows/deploy.yml`.

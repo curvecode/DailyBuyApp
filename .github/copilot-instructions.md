@@ -23,3 +23,6 @@ Refer to `ARCHITECTURE.md` for complete system design, Mermaid charts, and Fires
 
 5. **Mandatory Documentation Sync**:
    - Whenever functional changes, new workflows, or architectural modifications are implemented, update `ARCHITECTURE.md` and keep all AI instruction documents (`AGENTS.md`, `GEMINI.md`, `.claude/CLAUDE.md`, `.cursor/rules/minimalist-shop.mdc`, `.github/copilot-instructions.md`) in sync.
+
+6. **GitHub Pages Path Safety**:
+   - Always build internal `.html` page links via `appUrl(...)` from `/src/js/layout.ts` so routes work seamlessly under both `/` and `/<repo-name>/` when deployed via `.github/workflows/deploy.yml`.

@@ -37,3 +37,6 @@ Trước khi thực hiện bất kỳ thao tác đọc hoặc chỉnh sửa code
 
 5. **Đồng Bộ Tài Liệu Định Kỳ (Documentation Sync)**:
    - Khi có bất kỳ thay đổi nào liên quan đến chức năng, luồng nghiệp vụ hoặc kiến trúc hệ thống, bắt buộc phải cập nhật ngay vào `ARCHITECTURE.md` và đồng bộ tới các file tài liệu AI (`AGENTS.md`, `GEMINI.md`, `.claude/CLAUDE.md`, `.cursor/rules/minimalist-shop.mdc`, `.github/copilot-instructions.md`).
+
+6. **Điều Hướng GitHub Pages (`appUrl`)**:
+   - Luôn sử dụng `appUrl(...)` từ `/src/js/layout.ts` cho mọi `href` hoặc `window.location.href` tới các trang HTML nội bộ để đảm bảo hoạt động đúng với cấu hình `base` động trong `vite.config.ts`.

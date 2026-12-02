@@ -1,5 +1,5 @@
 import { shopStore } from './store';
-import { setupPageWithAuth, type AuthGuardContext } from './layout';
+import { setupPageWithAuth, appUrl, type AuthGuardContext } from './layout';
 import type { OrderItem } from '../types';
 
 let currentStep = 1;
@@ -366,7 +366,7 @@ function attachEvents(userShopId: string, userShopName: string) {
     }
 
     setTimeout(() => {
-      window.location.href = '/orders.html';
+      window.location.href = appUrl('orders.html');
     }, 800);
   });
 }

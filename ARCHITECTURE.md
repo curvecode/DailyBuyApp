@@ -212,13 +212,17 @@ flowchart TD
 │   └── rules/
 │       └── minimalist-shop.mdc  # Quy tắc phát triển cho Cursor AI
 ├── .github/
-│   └── copilot-instructions.md  # Chỉ dẫn ngữ cảnh cho GitHub Copilot
+│   ├── copilot-instructions.md  # Chỉ dẫn ngữ cảnh cho GitHub Copilot
+│   └── workflows/
+│       └── deploy.yml           # GitHub Actions CI/CD deploy lên GitHub Pages
+├── public/
+│   └── .nojekyll                # Vô hiệu hóa Jekyll khi deploy lên GitHub Pages
 ├── metadata.json                # Cấu hình định danh ứng dụng cho AI Studio
 ├── firebase-blueprint.json      # Lược đồ thực thể Firestore
 ├── firestore.rules              # Quy tắc bảo mật Firestore
 ├── package.json                 # Khai báo dependencies và scripts
 ├── tsconfig.json                # Cấu hình TypeScript
-├── vite.config.ts               # Cấu hình Vite build (MPA entries)
+├── vite.config.ts               # Cấu hình Vite build (MPA entries & dynamic base path)
 │
 ├── index.html                   # Tab 1: Tạo Đơn Hàng (POS/Create Order)
 ├── orders.html                  # Tab 2: Quản Lý Đơn Hàng (Orders List)
@@ -229,6 +233,7 @@ flowchart TD
 └── src/
     ├── index.css                # Tailwind v4 import & font configurations
     ├── types.ts                 # TypeScript interfaces & types của toàn bộ hệ thống
+    ├── vite-env.d.ts            # Khai báo type Vite client (import.meta.env.BASE_URL)
     │
     └── js/
         ├── firebase.ts          # Khởi tạo Firebase App, Auth và Firestore instance
@@ -257,6 +262,8 @@ flowchart TD
    Luôn chạy `npm run lint` (`tsc --noEmit`) và `npm run build` (`vite build`) thành công trước khi hoàn thành bất kỳ nhiệm vụ nào.
 5. **Cập nhật tài liệu đồng bộ bắt buộc**:
    Bất cứ khi nào có thay đổi, bổ sung tính năng mới hoặc điều chỉnh luồng hệ thống, bắt buộc phải cập nhật ngay vào `ARCHITECTURE.md` (bao gồm sơ đồ Mermaid nếu cần) và đồng bộ nội dung vào các tệp tài liệu AI tương ứng (`AGENTS.md`, `GEMINI.md`, `.claude/CLAUDE.md`, `.cursor/rules/minimalist-shop.mdc`, `.github/copilot-instructions.md`).
+6. **Điều hướng tương thích GitHub Pages (`appUrl`)**:
+   Mọi đường dẫn nội bộ giữa các trang HTML (`index.html`, `orders.html`, `stats.html`, `inventory.html`, `settings.html`) trong TypeScript phải đi qua hàm `appUrl(...)` từ `/src/js/layout.ts` (sử dụng `import.meta.env.BASE_URL`), tuyệt đối không hardcode đường dẫn gốc `/orders.html` để tránh lỗi 404 khi deploy dưới subpath `/<repo-name>/`.
 
 ---
 
@@ -284,3 +291,21 @@ flowchart TD
 
 ### 8.5. Cài Đặt (Settings - `settings.html`)
 - Quản lý thông tin cửa hàng và phân quyền thành viên (`owner`, `manager`, `staff`).
+
+---
+
+## 9. Triển Khai GitHub Pages (CI/CD Deployment)
+
+```mermaid
+flowchart LR
+    Push["Push nhánh main<br/>(hoặc chạy thủ công)"] --> GHA["GitHub Actions<br/>.github/workflows/deploy.yml"]
+    GHA --> Base["resolveBasePath() trong vite.config.ts<br/>- <user>.github.io -> /<br/>- <user>.github.io/<repo> -> /<repo>/"]
+    Base --> Build["npm run lint && npm run build<br/>(xuất dist/ kèm .nojekyll & PWA scope)"]
+    Build --> Deploy["actions/deploy-pages@v4"]
+    Deploy --> Live["GitHub Pages Live<br/>(Nhớ thêm domain vào Firebase Authorized Domains)"]
+```
+
+- **Tự động nhận diện `base` path**: `vite.config.ts` tự tính `base` từ biến `VITE_BASE_PATH` (nếu cấu hình thủ công) hoặc tự động từ `GITHUB_REPOSITORY` khi chạy trong GitHub Actions.
+- **PWA & Asset Links**: `VitePWA` đồng bộ `start_url` và `scope` theo `base`, đồng thời mọi liên kết JS/HTML sử dụng `appUrl(...)`.
+- **Yêu cầu Firebase Auth**: Sau khi bật GitHub Pages (`Settings -> Pages -> Source: GitHub Actions`), cần thêm domain `<username>.github.io` vào **Firebase Console -> Authentication -> Settings -> Authorized domains** để đăng nhập Google/Apple hoạt động.
+

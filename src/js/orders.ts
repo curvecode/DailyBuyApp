@@ -1,5 +1,5 @@
 import { shopStore } from './store';
-import { setupPageWithAuth, type AuthGuardContext } from './layout';
+import { setupPageWithAuth, appUrl, type AuthGuardContext } from './layout';
 import type { Order, OrderStatus } from '../types';
 
 let searchQuery = '';
@@ -149,7 +149,7 @@ function renderOrdersPage(ctx?: AuthGuardContext) {
             <p class="text-xs text-secondary mt-1">Cửa hàng ${userShopName} của bạn chưa phát sinh đơn hàng nào.</p>
           </div>
           <a 
-            href="/index.html" 
+            href="${appUrl('index.html')}" 
             class="inline-flex items-center justify-center gap-1.5 h-11 px-5 bg-primary text-white text-xs font-bold rounded-full active:scale-95 transition-all shadow-xs"
           >
             <span class="material-symbols-outlined text-sm">add</span>

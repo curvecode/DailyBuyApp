@@ -40,3 +40,6 @@ Trước khi thực hiện bất kỳ thay đổi nào, bạn **PHẢI** đọc 
      * `.cursor/rules/minimalist-shop.mdc`
      * `.github/copilot-instructions.md`
    - Tuyệt đối không để tài liệu bị sai lệch hoặc lạc hậu so với code thực tế.
+
+6. **Điều hướng tương thích GitHub Pages (`appUrl`)**:
+   - Mọi đường dẫn chuyển trang trong TypeScript (`index.html`, `orders.html`, `stats.html`, `inventory.html`, `settings.html`) phải dùng hàm `appUrl(...)` từ `/src/js/layout.ts`, không hardcode `/orders.html` để tránh gãy link khi deploy lên subpath GitHub Pages (`/<repo-name>/`).

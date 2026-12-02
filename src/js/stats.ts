@@ -1,5 +1,5 @@
 import { shopStore } from './store';
-import { setupPageWithAuth, type AuthGuardContext } from './layout';
+import { setupPageWithAuth, appUrl, type AuthGuardContext } from './layout';
 
 let selectedDayIndex = 6; // Default CN
 let currentAuthCtx: AuthGuardContext | null = null;
@@ -159,7 +159,7 @@ function renderStatsPage(ctx?: AuthGuardContext) {
             <p class="text-xs text-secondary">Xếp hạng theo danh mục của ${userShopName}</p>
           </div>
           <a 
-            href="/inventory.html"
+            href="${appUrl('inventory.html')}"
             class="text-xs font-bold text-secondary hover:text-primary uppercase border-b border-black/20 pb-0.5"
           >
             Vào kho shop
@@ -204,7 +204,7 @@ function renderStatsPage(ctx?: AuthGuardContext) {
           ${sortedBestSellers.length === 0 ? `
             <div class="text-center py-8 bg-white rounded-2xl border border-black/5 p-4">
               <p class="text-xs text-secondary">Chưa có sản phẩm nào trong kho để xếp hạng</p>
-              <a href="/inventory.html" class="inline-block mt-2 text-xs font-bold text-primary underline">Thêm sản phẩm ngay</a>
+              <a href="${appUrl('inventory.html')}" class="inline-block mt-2 text-xs font-bold text-primary underline">Thêm sản phẩm ngay</a>
             </div>
           ` : ''}
         </div>
