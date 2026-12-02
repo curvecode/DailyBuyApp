@@ -15,3 +15,4 @@ alwaysApply: true
 - **Shop Scoping**: Dữ liệu `products` và `orders` luôn phải gắn `shopId`. Mọi query/filter phải theo `ctx.shopId`.
 - **Minimalist Design**: Dùng Tailwind CSS v4, nền sáng trung tính (`bg-neutral-50`), thẻ trắng viền tinh tế (`border-black/5 rounded-3xl`), ngôn ngữ 100% tiếng Việt chuẩn.
 - **Validation**: Sau khi sửa code, luôn chạy `npm run lint` và `npm run build` để đảm bảo không lỗi kiểu hoặc lỗi đóng gói.
+- **Documentation Sync**: Bắt buộc cập nhật ngay vào `ARCHITECTURE.md` và các tệp tài liệu AI (`AGENTS.md`, `GEMINI.md`, `.claude/CLAUDE.md`, `.cursor/rules/minimalist-shop.mdc`, `.github/copilot-instructions.md`) mỗi khi có thay đổi liên quan đến chức năng, luồng nghiệp vụ hoặc cấu trúc dữ liệu.

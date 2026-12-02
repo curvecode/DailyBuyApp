@@ -27,3 +27,6 @@ Chỉ dẫn tự động dành cho mô hình Gemini khi làm việc trên dự �
 
 4. **Kiểm Thử & Build**:
    - Chạy `npm run lint` và `npm run build` trước khi hoàn thành bất kỳ lượt tương tác nào.
+
+5. **Đồng Bộ Tài Liệu Định Kỳ (Documentation Sync)**:
+   - Khi có bất kỳ thay đổi nào liên quan đến chức năng, luồng màn hình hoặc kiến trúc hệ thống, bắt buộc phải cập nhật ngay vào `ARCHITECTURE.md` và đồng bộ tới các file tài liệu AI (`AGENTS.md`, `GEMINI.md`, `.claude/CLAUDE.md`, `.cursor/rules/minimalist-shop.mdc`, `.github/copilot-instructions.md`).

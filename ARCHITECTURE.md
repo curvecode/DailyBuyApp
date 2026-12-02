@@ -179,7 +179,7 @@ flowchart TD
     ActiveState --> HeaderUser["Header hiển thị Avatar + Tên Shop"]
 
     NavActive --> Tab1["Tab 1: Tạo Đơn (index.html)<br/>- 3 bước tạo đơn<br/>- Chip gợi ý sản phẩm nhanh"]
-    NavActive --> Tab2["Tab 2: Đơn Hàng (orders.html)<br/>- Lọc trạng thái<br/>- Xem & in hóa đơn"]
+    NavActive --> Tab2["Tab 2: Đơn Hàng (orders.html)<br/>- Chế độ xem kép: Chi tiết (Cards) & Thu gọn (List)<br/>- Lọc trạng thái & tìm kiếm<br/>- Xem & in hóa đơn"]
     NavActive --> Tab3["Tab 3: Thống Kê (stats.html)<br/>- Biểu đồ cột tuần<br/>- Top sản phẩm bán chạy"]
     NavActive --> Tab4["Tab 4: Kho Hàng (inventory.html)<br/>- Cảnh báo hết hàng<br/>- Thêm/sửa/xóa sản phẩm"]
     NavActive --> Tab5["Tab 5: Cài Đặt (settings.html)<br/>- Thông tin shop<br/>- Quản lý phân quyền"]
@@ -255,3 +255,32 @@ flowchart TD
    Nền sáng trung tính (`bg-neutral-50`), thẻ trắng viền thanh mảnh (`border-black/5`), không dùng gradient tím-xanh rực rỡ hoặc bóng phát sáng.
 4. **Kiểm tra kiểm thử bắt buộc**:
    Luôn chạy `npm run lint` (`tsc --noEmit`) và `npm run build` (`vite build`) thành công trước khi hoàn thành bất kỳ nhiệm vụ nào.
+5. **Cập nhật tài liệu đồng bộ bắt buộc**:
+   Bất cứ khi nào có thay đổi, bổ sung tính năng mới hoặc điều chỉnh luồng hệ thống, bắt buộc phải cập nhật ngay vào `ARCHITECTURE.md` (bao gồm sơ đồ Mermaid nếu cần) và đồng bộ nội dung vào các tệp tài liệu AI tương ứng (`AGENTS.md`, `GEMINI.md`, `.claude/CLAUDE.md`, `.cursor/rules/minimalist-shop.mdc`, `.github/copilot-instructions.md`).
+
+---
+
+## 8. Chi Tiết Các Tính Năng Hiện Có (Feature Specifications)
+
+### 8.1. Quản Lý Đơn Hàng (Orders - `orders.html`)
+- **Hai chế độ hiển thị (Dual View Modes)**:
+  - **Chi tiết (Detailed Cards)**: Thẻ lớn bo tròn 2xl, hiển thị toàn bộ từng mặt hàng với giá tiền chi tiết, mã đơn, khách hàng, số điện thoại, nút xem hóa đơn và nút chuyển trạng thái tiếp theo.
+  - **Thu gọn (Compact List)**: Danh sách gọn gàng dạng bảng chia vạch (`divide-y`), tối ưu cho màn hình nhiều đơn hàng; hiển thị mã đơn, trạng thái, ngày giờ, tên khách, tổng số lượng món (`3 món: ...`), tổng tiền và các nút thao tác nhanh.
+  - **Lưu tùy chọn (Persistence)**: Lựa chọn chế độ xem được lưu tự động vào `msa_orders_view_mode` trong `localStorage`, ghi nhớ cho các lần truy cập tiếp theo.
+- **Bộ lọc & Tìm kiếm**: Lọc theo các trạng thái (*Tất cả*, *Nhận đơn*, *Chuẩn bị*, *Hoàn thành*, *Đã hủy*) và tìm kiếm tức thì theo tên khách hàng, số điện thoại hoặc mã đơn hàng.
+- **Hóa đơn & In ấn**: Modal hóa đơn chi tiết hỗ trợ lệnh in `window.print()`.
+
+### 8.2. Tạo Đơn Hàng (POS - `index.html`)
+- 3 bước tạo đơn: Khách hàng -> Sản phẩm -> Thanh toán.
+- Thanh chip gợi ý nhanh sản phẩm theo menu của cửa hàng.
+
+### 8.3. Thống Kê (Analytics - `stats.html`)
+- Biểu đồ doanh thu tuần tương tác theo từng ngày.
+- Bảng xếp hạng top sản phẩm sinh lời.
+
+### 8.4. Kho Hàng (Inventory - `inventory.html`)
+- Quản lý danh mục sản phẩm độc quyền theo `shopId`.
+- Cảnh báo tồn kho thấp (`stock <= 5`) và tính năng nạp hàng mẫu ban đầu.
+
+### 8.5. Cài Đặt (Settings - `settings.html`)
+- Quản lý thông tin cửa hàng và phân quyền thành viên (`owner`, `manager`, `staff`).

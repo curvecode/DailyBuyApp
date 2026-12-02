@@ -6,6 +6,7 @@ let searchQuery = '';
 let statusFilter = 'Tất cả';
 let selectedReceiptOrder: Order | null = null;
 let currentAuthCtx: AuthGuardContext | null = null;
+let viewMode: 'cards' | 'list' = (localStorage.getItem('msa_orders_view_mode') as 'cards' | 'list') || 'cards';
 
 function renderOrdersPage(ctx?: AuthGuardContext) {
   if (ctx) currentAuthCtx = ctx;
@@ -89,92 +90,73 @@ function renderOrdersPage(ctx?: AuthGuardContext) {
         </div>
       </div>
 
-      <!-- Orders List -->
-      <div class="space-y-4">
-        ${filteredOrders.map(order => `
-          <div class="bg-white rounded-2xl p-5 border border-black/5 shadow-[0_8px_32px_rgba(0,0,0,0.04)] transition-all hover:border-black/10">
-            <!-- Card Header -->
-            <div class="flex justify-between items-start pb-3 border-b border-black/5">
-              <div>
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="text-xs font-bold text-secondary uppercase">${order.id}</span>
-                  <span class="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-md flex items-center gap-1 border border-primary/20">
-                    <span class="material-symbols-outlined text-[12px]">store</span>
-                    ${order.shopName || userShopName}
-                  </span>
-                </div>
-                <h3 class="font-bold text-base text-primary">${order.customerName}</h3>
-                <p class="text-xs text-secondary">${order.phone}</p>
-              </div>
+      <!-- View Mode Toggle Bar -->
+      <div class="flex items-center justify-between mb-3 px-1">
+        <span class="text-xs font-bold text-secondary uppercase tracking-wider">
+          ${filteredOrders.length} đơn hàng ${statusFilter !== 'Tất cả' ? `(${statusFilter})` : ''}
+        </span>
 
-              <div class="text-right">
-                <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full border ${getStatusBadgeClass(order.status)}">
-                  ${order.status}
-                </span>
-                <p class="text-[11px] text-secondary mt-1">${formatTime(order.createdAt)}</p>
-              </div>
-            </div>
-
-            <!-- Ordered Items Preview -->
-            <div class="py-3 space-y-1.5 border-b border-black/5">
-              ${order.items.map(it => `
-                <div class="flex justify-between text-xs">
-                  <span class="text-secondary"><strong class="text-primary font-bold">${it.quantity}x</strong> ${it.name}</span>
-                  <span class="font-medium text-primary">${shopStore.formatCurrency(it.price * it.quantity)}</span>
-                </div>
-              `).join('')}
-            </div>
-
-            <!-- Card Footer & Actions -->
-            <div class="pt-3 flex justify-between items-center">
-              <div>
-                <span class="text-[10px] font-bold text-secondary uppercase block">Tổng tiền</span>
-                <span class="text-base font-bold text-primary">${shopStore.formatCurrency(order.totalAmount)}</span>
-              </div>
-
-              <div class="flex gap-2">
-                <button 
-                  data-order-id="${order.id}" 
-                  class="view-receipt-btn p-2 text-secondary hover:text-primary bg-black/5 hover:bg-black/10 rounded-full cursor-pointer transition-colors"
-                  title="Xem hóa đơn"
-                >
-                  <span class="material-symbols-outlined text-[18px]">receipt</span>
-                </button>
-
-                <!-- Next Status Action Button -->
-                ${getNextStatusAction(order)}
-              </div>
-            </div>
-          </div>
-        `).join('')}
-
-        ${filteredOrders.length === 0 && userOrders.length > 0 ? `
-          <div class="text-center py-16 bg-white rounded-2xl border border-black/5 p-6">
-            <span class="material-symbols-outlined text-4xl text-secondary mb-2 block">search_off</span>
-            <p class="text-sm font-bold text-primary">Không tìm thấy đơn hàng</p>
-            <p class="text-xs text-secondary mt-1">Không có đơn hàng nào khớp với điều kiện lọc</p>
-          </div>
-        ` : ''}
-
-        ${userOrders.length === 0 ? `
-          <div class="text-center py-16 bg-white rounded-3xl border border-black/5 p-8 space-y-4">
-            <div class="w-16 h-16 rounded-2xl bg-primary/5 text-primary mx-auto flex items-center justify-center">
-              <span class="material-symbols-outlined text-3xl">receipt_long</span>
-            </div>
-            <div>
-              <h3 class="text-base font-bold text-primary">Chưa có đơn hàng nào</h3>
-              <p class="text-xs text-secondary mt-1">Cửa hàng ${userShopName} của bạn chưa phát sinh đơn hàng nào.</p>
-            </div>
-            <a 
-              href="/index.html" 
-              class="inline-flex items-center justify-center gap-1.5 h-11 px-5 bg-primary text-white text-xs font-bold rounded-full active:scale-95 transition-all shadow-xs"
-            >
-              <span class="material-symbols-outlined text-sm">add</span>
-              Tạo đơn ngay
-            </a>
-          </div>
-        ` : ''}
+        <div class="inline-flex p-0.5 bg-black/5 rounded-full border border-black/5 shadow-2xs">
+          <button 
+            id="view-mode-cards-btn" 
+            class="flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${viewMode === 'cards' ? 'bg-white text-primary shadow-xs' : 'text-secondary hover:text-primary'}"
+            title="Hiển thị dạng thẻ chi tiết"
+          >
+            <span class="material-symbols-outlined text-[15px]">view_agenda</span>
+            <span>Chi tiết</span>
+          </button>
+          <button 
+            id="view-mode-list-btn" 
+            class="flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${viewMode === 'list' ? 'bg-white text-primary shadow-xs' : 'text-secondary hover:text-primary'}"
+            title="Hiển thị dạng danh sách thu gọn"
+          >
+            <span class="material-symbols-outlined text-[15px]">format_list_bulleted</span>
+            <span>Thu gọn</span>
+          </button>
+        </div>
       </div>
+
+      <!-- Orders Display -->
+      ${filteredOrders.length > 0 ? (
+        viewMode === 'cards' ? `
+          <!-- Detailed Cards Mode -->
+          <div class="space-y-4">
+            ${filteredOrders.map(order => renderOrderCard(order, userShopName)).join('')}
+          </div>
+        ` : `
+          <!-- Compact List Mode -->
+          <div class="bg-white rounded-2xl border border-black/5 shadow-[0_8px_32px_rgba(0,0,0,0.04)] divide-y divide-black/5 overflow-hidden">
+            ${filteredOrders.map(order => renderOrderCompactRow(order)).join('')}
+          </div>
+        `
+      ) : ''}
+
+      ${filteredOrders.length === 0 && userOrders.length > 0 ? `
+        <div class="text-center py-16 bg-white rounded-2xl border border-black/5 p-6">
+          <span class="material-symbols-outlined text-4xl text-secondary mb-2 block">search_off</span>
+          <p class="text-sm font-bold text-primary">Không tìm thấy đơn hàng</p>
+          <p class="text-xs text-secondary mt-1">Không có đơn hàng nào khớp với điều kiện lọc</p>
+        </div>
+      ` : ''}
+
+      ${userOrders.length === 0 ? `
+        <div class="text-center py-16 bg-white rounded-3xl border border-black/5 p-8 space-y-4">
+          <div class="w-16 h-16 rounded-2xl bg-primary/5 text-primary mx-auto flex items-center justify-center">
+            <span class="material-symbols-outlined text-3xl">receipt_long</span>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-primary">Chưa có đơn hàng nào</h3>
+            <p class="text-xs text-secondary mt-1">Cửa hàng ${userShopName} của bạn chưa phát sinh đơn hàng nào.</p>
+          </div>
+          <a 
+            href="/index.html" 
+            class="inline-flex items-center justify-center gap-1.5 h-11 px-5 bg-primary text-white text-xs font-bold rounded-full active:scale-95 transition-all shadow-xs"
+          >
+            <span class="material-symbols-outlined text-sm">add</span>
+            Tạo đơn ngay
+          </a>
+        </div>
+      ` : ''}
 
       <!-- Receipt Modal Container -->
       <div id="receipt-modal-container"></div>
@@ -182,6 +164,111 @@ function renderOrdersPage(ctx?: AuthGuardContext) {
   `;
 
   attachEvents();
+}
+
+function renderOrderCard(order: Order, userShopName: string) {
+  return `
+    <div class="bg-white rounded-2xl p-5 border border-black/5 shadow-[0_8px_32px_rgba(0,0,0,0.04)] transition-all hover:border-black/10">
+      <!-- Card Header -->
+      <div class="flex justify-between items-start pb-3 border-b border-black/5">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xs font-bold text-secondary uppercase">${order.id}</span>
+            <span class="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-md flex items-center gap-1 border border-primary/20">
+              <span class="material-symbols-outlined text-[12px]">store</span>
+              ${order.shopName || userShopName}
+            </span>
+          </div>
+          <h3 class="font-bold text-base text-primary">${order.customerName}</h3>
+          <p class="text-xs text-secondary">${order.phone}</p>
+        </div>
+
+        <div class="text-right">
+          <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full border ${getStatusBadgeClass(order.status)}">
+            ${order.status}
+          </span>
+          <p class="text-[11px] text-secondary mt-1">${formatTime(order.createdAt)}</p>
+        </div>
+      </div>
+
+      <!-- Ordered Items Preview -->
+      <div class="py-3 space-y-1.5 border-b border-black/5">
+        ${order.items.map(it => `
+          <div class="flex justify-between text-xs">
+            <span class="text-secondary"><strong class="text-primary font-bold">${it.quantity}x</strong> ${it.name}</span>
+            <span class="font-medium text-primary">${shopStore.formatCurrency(it.price * it.quantity)}</span>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Card Footer & Actions -->
+      <div class="pt-3 flex justify-between items-center">
+        <div>
+          <span class="text-[10px] font-bold text-secondary uppercase block">Tổng tiền</span>
+          <span class="text-base font-bold text-primary">${shopStore.formatCurrency(order.totalAmount)}</span>
+        </div>
+
+        <div class="flex gap-2">
+          <button 
+            data-order-id="${order.id}" 
+            class="view-receipt-btn p-2 text-secondary hover:text-primary bg-black/5 hover:bg-black/10 rounded-full cursor-pointer transition-colors"
+            title="Xem hóa đơn"
+          >
+            <span class="material-symbols-outlined text-[18px]">receipt</span>
+          </button>
+
+          <!-- Next Status Action Button -->
+          ${getNextStatusAction(order)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderOrderCompactRow(order: Order) {
+  const totalItemsCount = order.items.reduce((sum, it) => sum + it.quantity, 0);
+  const itemsPreview = order.items.map(it => `${it.quantity}x ${it.name}`).join(', ');
+
+  return `
+    <div class="p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:bg-black/[0.015] transition-colors">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 mb-1 flex-wrap">
+          <span class="text-[11px] font-mono font-bold text-secondary uppercase">${order.id}</span>
+          <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(order.status)}">
+            ${order.status}
+          </span>
+          <span class="text-[11px] text-secondary/70">${formatTime(order.createdAt)}</span>
+        </div>
+
+        <div class="flex items-baseline gap-2">
+          <h4 class="font-bold text-sm text-primary truncate">${order.customerName}</h4>
+          <span class="text-xs text-secondary shrink-0">${order.phone}</span>
+        </div>
+
+        <p class="text-[11px] text-secondary truncate mt-0.5" title="${itemsPreview}">
+          <span class="font-bold text-primary/80">${totalItemsCount} món:</span> ${itemsPreview}
+        </p>
+      </div>
+
+      <div class="text-right shrink-0 flex flex-col items-end justify-between gap-2 pl-2">
+        <div>
+          <span class="text-[10px] font-bold text-secondary uppercase block">Tổng tiền</span>
+          <span class="text-sm font-bold text-primary">${shopStore.formatCurrency(order.totalAmount)}</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button 
+            data-order-id="${order.id}" 
+            class="view-receipt-btn p-1.5 text-secondary hover:text-primary bg-black/5 hover:bg-black/10 rounded-full cursor-pointer transition-colors"
+            title="Xem hóa đơn"
+          >
+            <span class="material-symbols-outlined text-[16px]">receipt</span>
+          </button>
+          ${getNextStatusActionCompact(order)}
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 function getNextStatusAction(order: Order) {
@@ -212,7 +299,52 @@ function getNextStatusAction(order: Order) {
   return '';
 }
 
+function getNextStatusActionCompact(order: Order) {
+  if (order.status === 'Nhận đơn') {
+    return `
+      <button 
+        data-order-id="${order.id}" 
+        data-next-status="Chuẩn bị" 
+        data-next-step="2" 
+        class="update-status-btn px-3 py-1 bg-primary text-white text-[11px] font-bold rounded-full hover:bg-black/90 cursor-pointer shadow-2xs whitespace-nowrap"
+      >
+        Chuẩn bị
+      </button>
+    `;
+  }
+  if (order.status === 'Chuẩn bị') {
+    return `
+      <button 
+        data-order-id="${order.id}" 
+        data-next-status="Hoàn thành" 
+        data-next-step="3" 
+        class="update-status-btn px-3 py-1 bg-green-700 text-white text-[11px] font-bold rounded-full hover:bg-green-800 cursor-pointer shadow-2xs whitespace-nowrap"
+      >
+        Hoàn tất
+      </button>
+    `;
+  }
+  return '';
+}
+
 function attachEvents() {
+  // View mode toggle buttons
+  document.getElementById('view-mode-cards-btn')?.addEventListener('click', () => {
+    if (viewMode !== 'cards') {
+      viewMode = 'cards';
+      localStorage.setItem('msa_orders_view_mode', 'cards');
+      renderOrdersPage();
+    }
+  });
+
+  document.getElementById('view-mode-list-btn')?.addEventListener('click', () => {
+    if (viewMode !== 'list') {
+      viewMode = 'list';
+      localStorage.setItem('msa_orders_view_mode', 'list');
+      renderOrdersPage();
+    }
+  });
+
   const searchInput = document.getElementById('orders-search-input') as HTMLInputElement;
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {

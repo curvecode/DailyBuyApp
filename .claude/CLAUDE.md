@@ -34,3 +34,6 @@ Trước khi thực hiện bất kỳ thao tác đọc hoặc chỉnh sửa code
 
 4. **Kiểm Tra Build Trước Khi Hoàn Tất**:
    - Đảm bảo `npm run lint` và `npm run build` thành công 100% không có lỗi trước khi kết thúc câu trả lời.
+
+5. **Đồng Bộ Tài Liệu Định Kỳ (Documentation Sync)**:
+   - Khi có bất kỳ thay đổi nào liên quan đến chức năng, luồng nghiệp vụ hoặc kiến trúc hệ thống, bắt buộc phải cập nhật ngay vào `ARCHITECTURE.md` và đồng bộ tới các file tài liệu AI (`AGENTS.md`, `GEMINI.md`, `.claude/CLAUDE.md`, `.cursor/rules/minimalist-shop.mdc`, `.github/copilot-instructions.md`).

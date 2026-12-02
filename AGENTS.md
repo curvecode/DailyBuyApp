@@ -30,3 +30,13 @@ Trước khi thực hiện bất kỳ thay đổi nào, bạn **PHẢI** đọc 
 4. **Kiểm tra tương thích trước khi kết thúc lượt**:
    - Chạy kiểm tra TypeScript `npm run lint` (`tsc --noEmit`).
    - Đảm bảo bản build production `npm run build` (`vite build`) thành công 100%.
+
+5. **Đồng bộ tài liệu bắt buộc (Mandatory Documentation Sync)**:
+   - Bất cứ khi nào có thay đổi liên quan đến chức năng, luồng nghiệp vụ, cấu trúc dữ liệu hoặc kiến trúc hệ thống, bạn **BẮT BUỘC** phải cập nhật ngay vào `ARCHITECTURE.md` và đồng bộ vào các tệp chỉ dẫn AI:
+     * `ARCHITECTURE.md` (cập nhật nội dung, sơ đồ Mermaid nếu cần)
+     * `AGENTS.md`
+     * `GEMINI.md`
+     * `.claude/CLAUDE.md`
+     * `.cursor/rules/minimalist-shop.mdc`
+     * `.github/copilot-instructions.md`
+   - Tuyệt đối không để tài liệu bị sai lệch hoặc lạc hậu so với code thực tế.
